@@ -57,7 +57,13 @@
       window.renderMathInElement(el, { delimiters: [{ left: '\\(', right: '\\)', display: false }], throwOnError: false });
     }
   }
-  function show(html) { app.innerHTML = html; typeset(app); window.scrollTo(0, 0); }
+  let inkPage = null;   // strokes to show on the next page; a new empty page unless set
+  function show(html) {
+    app.innerHTML = html; typeset(app); window.scrollTo(0, 0);
+    if (window.INK) window.INK.setPage(inkPage || []);
+    inkPage = null;
+  }
+  const WORKSPACE = '<div class="workspace"><span>Working space</span></div>';
   function stroke(m, extra) { return `<span class="stroke${m >= 0.8 ? ' ready' : ''} ${extra || ''}"><i style="width:${pct(m)}%"></i></span>`; }
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function weighted(items, wfn) {
@@ -178,6 +184,7 @@
         <button class="btn" type="button" data-act="mock">Take a mock test</button>
       </div>
       <p class="sheet-tip">The exam formula sheet is built in. Open it from the yellow button or press <kbd>F</kbd>, the same way you would look at it in the exam. It never costs you marks here.</p>
+      <p class="sheet-tip">On an iPad, just start writing on any question with Apple Pencil. Your finger still scrolls and taps. With a mouse, press Pen and switch on “Finger or mouse”.</p>
       <div class="overall">
         <div class="overall-num">${pct(o)}%</div>
         <div class="overall-label">Overall mastery</div>
@@ -242,6 +249,7 @@
         <button class="link" type="button" data-act="giveup">I don’t know, show the solution</button>
         <button class="link" type="button" data-act="home">Back to topics</button>
       </div>
+      ${WORKSPACE}
       <div id="feedback"></div>`);
     const first = app.querySelector('.num');
     if (first && mode === 'input') first.focus();
@@ -372,6 +380,7 @@
   function renderMock() {
     const it = mock.items[mock.i], n = mock.items.length, last = mock.i === n - 1;
     const left = mock.items.filter(x => x.sel === null).length;
+    inkPage = it.ink || (it.ink = []);   // each mock question keeps its own working
     show(`
       <div class="mock-head"><strong>Mock test, question ${mock.i + 1} of ${n}</strong><span class="mock-clock" id="mock-clock">${clockText()}</span></div>
       <div class="stem">${it.q.stem}</div>
@@ -382,6 +391,7 @@
         <button class="${last ? 'btn btn-primary' : 'link'}" type="button" data-act="mock-finish">Finish and mark${left ? ` (${left} unanswered)` : ''}</button>
         <button class="link" type="button" data-act="home">Quit test</button>
       </div>
+      ${WORKSPACE}
       <ul class="dots">${mock.items.map((x, i) => `<li><button type="button" class="${x.sel !== null ? 'done' : ''}${i === mock.i ? ' here' : ''}" data-goto="${i}" aria-label="Go to question ${i + 1}">${i + 1}</button></li>`).join('')}</ul>
       <p class="num-help">No marking until the end. The booklet suggests about 45 seconds per multiple choice question. The formula sheet is allowed, so use it.</p>`);
     if (it.sel !== null) { const b = app.querySelector(`.opt[data-i="${it.sel}"]`); if (b) b.setAttribute('aria-pressed', 'true'); }

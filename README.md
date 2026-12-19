@@ -14,10 +14,13 @@ Open it: https://mbassam2009.github.io/calc-ab-final/
 
 - The exam formula sheet is built in (yellow button or the F key). Hints and solutions show which lines of the sheet a question uses, and what you need that is not on the sheet.
 
+- Pen layer: on an iPad, Apple Pencil writes anywhere on the page while a finger still scrolls and taps. Blue and red ink, eraser, undo, and a working space under each question. With a mouse, press Pen and switch on "Finger or mouse".
+
 Progress is saved in the browser (localStorage). Nothing is sent anywhere.
 
 ## Files
 
 - `questions.js` has the 76 question generators and the formula sheet, each tagged with the booklet question it comes from.
 - `app.js` has the adaptive engine and the interface.
+- `ink.js` has the pen layer.
 - `test.js` generates thousands of questions and checks every answer numerically. Run `npm i katex && node test.js`.
