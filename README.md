@@ -12,10 +12,12 @@ Open it: https://mbassam2009.github.io/calc-ab-final/
 - Topics with low mastery come up more often.
 - The mock test is 25 multiple choice questions with no marking until the end.
 
+- The exam formula sheet is built in (yellow button or the F key). Hints and solutions show which lines of the sheet a question uses, and what you need that is not on the sheet.
+
 Progress is saved in the browser (localStorage). Nothing is sent anywhere.
 
 ## Files
 
-- `questions.js` has the 74 question generators, each tagged with the booklet question it comes from.
+- `questions.js` has the 76 question generators and the formula sheet, each tagged with the booklet question it comes from.
 - `app.js` has the adaptive engine and the interface.
 - `test.js` generates thousands of questions and checks every answer numerically. Run `npm i katex && node test.js`.

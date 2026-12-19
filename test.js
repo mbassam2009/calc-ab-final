@@ -1,5 +1,5 @@
 // Runs every generator many times and checks structure, maths self-checks and LaTeX validity.
-const { SKILLS, TEMPLATES } = require('./questions.js');
+const { SKILLS, TEMPLATES, FS, FS_LEFT, FS_RIGHT, NOT_ON_SHEET } = require('./questions.js');
 let katex = null; try { katex = require('katex'); } catch (e) {}
 const N = +process.argv[2] || 400;
 let fails = 0, total = 0; const failSet = {};
@@ -18,6 +18,7 @@ function checkQ(id, q, isPart) {
   tex(id, q.stem); tex(id, q.hint); (q.sol || []).forEach(s => tex(id, s));
   if (!q.stem) fail(id, 'no stem');
   if (q.chk && !q.chk.every(Boolean)) fail(id, 'maths self-check failed', { stem: q.stem, chk: q.chk });
+  (q.fs || []).forEach(k => { if (!FS[k]) fail(id, 'unknown fs ' + k); });
   if (q.parts) { if (q.parts.length < 2) fail(id, 'too few parts'); q.parts.forEach(p => checkQ(id, p, true)); if (!q.sol && !q.parts.every(p => p.sol)) fail(id, 'multi without solution'); return; }
   if (!isPart && (!q.sol || !q.sol.length)) fail(id, 'no solution');
   if (!q.options && q.numeric === undefined) fail(id, 'no answer mode');
@@ -33,9 +34,13 @@ function checkQ(id, q, isPart) {
   }
   if (q.numeric !== undefined) { if (!Number.isFinite(q.numeric)) fail(id, 'numeric not finite'); if (!q.numTex) fail(id, 'no numTex'); tex(id, '\\(' + q.numTex + '\\)'); }
 }
+Object.values(FS).forEach(l => tex('formula sheet ' + l.id, '\\(' + l.tex + '\\)'));
+Object.entries(NOT_ON_SHEET).forEach(([k, v]) => { tex('not on sheet ' + k, v); if (!SKILLS.find(s => s.id === k)) fail(k, 'unknown skill in NOT_ON_SHEET'); });
+if (FS_LEFT.length !== 10 || FS_RIGHT.length !== 12) fail('formula sheet', 'line count');
 const perSkill = {};
 for (const t of TEMPLATES) {
   perSkill[t.skill] = perSkill[t.skill] || {}; perSkill[t.skill][t.level] = (perSkill[t.skill][t.level] || 0) + 1;
+  t.fs.forEach(id => { if (!FS[id]) fail(t.id, 'unknown formula sheet line ' + id); });
   for (let i = 0; i < N; i++) { total++; let q; try { q = t.gen(); } catch (e) { fail(t.id, 'threw: ' + e.message); continue; } checkQ(t.id, q, false); }
 }
 for (const s of SKILLS) { if (!perSkill[s.id]) fail(s.id, 'skill has no templates'); else if (!perSkill[s.id][1]) fail(s.id, 'no level 1 template'); }

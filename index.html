@@ -15,7 +15,10 @@
 <body>
 <header class="top">
   <button class="brand" id="brand" type="button">Calc AB final drill</button>
-  <div class="top-status" id="top-status" aria-live="polite"></div>
+  <div class="top-right">
+    <span class="top-status" id="top-status" aria-live="polite"></span>
+    <button class="sheet-btn" id="sheet-open" type="button" aria-haspopup="dialog">Formula sheet</button>
+  </div>
 </header>
 
 <main id="app" class="sheet"></main>
@@ -24,6 +27,17 @@
   <p>Based on the Grade 12 AP Calculus AB Semester 1 revision booklet. Your progress is saved in this browser only.</p>
   <p id="reset-zone"><button class="link" id="reset" type="button">Reset my progress</button></p>
 </footer>
+
+<dialog id="sheet" class="sheet-dialog" aria-labelledby="sheet-title">
+  <div class="sheet-head">
+    <h2 id="sheet-title">Formula sheet</h2>
+    <button class="link" id="sheet-close" type="button">Close</button>
+  </div>
+  <p class="sheet-note">This is the sheet you get in the exam, line for line. The booklet writes \(u\) where the sheet writes \(g(x)\). <span id="sheet-used"></span></p>
+  <div class="sheet-cols" id="sheet-cols"></div>
+  <h3>Not on the sheet, so you have to know it</h3>
+  <ul class="sheet-memo" id="sheet-memo"></ul>
+</dialog>
 
 <noscript><p class="sheet">This page needs JavaScript to generate questions.</p></noscript>
 

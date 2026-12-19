@@ -1,7 +1,7 @@
 /* Adaptive engine and interface. Question content lives in questions.js. */
 (function () {
   'use strict';
-  const { SKILLS, TEMPLATES } = window.CALC;
+  const { SKILLS, TEMPLATES, FS, FS_LEFT, FS_RIGHT, NOT_ON_SHEET } = window.CALC;
   const KEY = 'calcab-drill-v1';
   const LEVEL = ['', 'Basics', 'Exam level', 'Written questions'];
   const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -76,6 +76,32 @@
   const numOK = (v, ans) => v !== null && Math.abs(v - ans) <= 0.006;
   const stopClock = () => { if (clock) { clearInterval(clock); clock = null; } };
 
+  /* ---------- formula sheet ---------- */
+  const sheet = document.getElementById('sheet');
+  let sheetUsed = { lines: [], skill: null };
+  (function buildSheet() {
+    const col = rows => '<ul>' + rows.map(r => `<li data-fs="${r[0]}">\\(${r[1]}\\)</li>`).join('') + '</ul>';
+    document.getElementById('sheet-cols').innerHTML = col(FS_LEFT) + col(FS_RIGHT);
+    document.getElementById('sheet-memo').innerHTML = SKILLS.filter(s => NOT_ON_SHEET[s.id]).map(s => `<li data-memo="${s.id}"><b>${esc(s.name)}</b>${NOT_ON_SHEET[s.id]}</li>`).join('');
+    typeset(sheet);
+  })();
+  function markSheet(lines, skill) {
+    sheetUsed = { lines: lines || [], skill: skill || null };
+    sheet.querySelectorAll('[data-fs]').forEach(li => li.classList.toggle('used', sheetUsed.lines.indexOf(li.dataset.fs) >= 0));
+    sheet.querySelectorAll('[data-memo]').forEach(li => li.classList.toggle('used', li.dataset.memo === sheetUsed.skill));
+    document.getElementById('sheet-used').innerHTML = (sheetUsed.lines.length || sheetUsed.skill) ? 'Lines for the question you just worked on are <span class="used-key">highlighted</span>.' : '';
+  }
+  function toggleSheet() {
+    if (sheet.open) { sheet.close(); return; }
+    if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', '');
+  }
+  function fsFor(tpl, q) { return (q.fs && q.fs.length ? q.fs : tpl.fs) || []; }
+  function fsBlock(tpl, q) {
+    const lines = fsFor(tpl, q), memo = NOT_ON_SHEET[tpl.skill];
+    if (!lines.length && !memo) return '';
+    return `<div class="fs-lines">${lines.length ? `<p>On the formula sheet</p><ul>${lines.map(id => `<li>\\(${FS[id].tex}\\)</li>`).join('')}</ul>` : ''}${memo ? `<p class="memo"><b>Not on the formula sheet:</b> ${memo}</p>` : ''}</div>`;
+  }
+
   /* ---------- adaptive engine ---------- */
   function nextTemplate() {
     state.n++;
@@ -134,7 +160,7 @@
   }
 
   function home() {
-    stopClock(); current = null; focus = null; mock = null;
+    stopClock(); current = null; focus = null; mock = null; markSheet([], null);
     const t = totals(), o = overall();
     const rows = SKILLS.map(s => {
       const k = state.skills[s.id];
@@ -151,6 +177,7 @@
         <button class="btn btn-primary" type="button" data-act="practice">${t.seen ? 'Continue practice' : 'Start practice'}</button>
         <button class="btn" type="button" data-act="mock">Take a mock test</button>
       </div>
+      <p class="sheet-tip">The exam formula sheet is built in. Open it from the yellow button or press <kbd>F</kbd>, the same way you would look at it in the exam. It never costs you marks here.</p>
       <div class="overall">
         <div class="overall-num">${pct(o)}%</div>
         <div class="overall-label">Overall mastery</div>
@@ -187,6 +214,7 @@
     const k = state.skills[tpl.skill];
     const mode = modeFor(q, Math.max(k.level, tpl.level));
     current = { tpl, q, mode, review: pick.review, hintUsed: false, done: false, sel: null, partModes: null, partSel: null };
+    markSheet([], null);
     let body;
     if (mode === 'mcq') body = optionsHTML(q.options, 'main');
     else if (mode === 'input') body = inputHTML('main', 'Your answer');
@@ -289,7 +317,8 @@
     if (res.change === 'down') line += ` Two misses, so this topic drops back to ${LEVEL[res.level].toLowerCase()} for now.`;
     if (!full) line += ' This type will come back in a few questions with different numbers.';
     if (full && c.hintUsed) line += ' You used the hint, so it counted for half.';
-    const sol = q.sol ? `<details class="solution"${full ? '' : ' open'}><summary>Worked solution</summary><ol>${q.sol.map(x => `<li>${x}</li>`).join('')}</ol></details>` : '';
+    const sol = (q.sol ? `<details class="solution"${full ? '' : ' open'}><summary>Worked solution</summary><ol>${q.sol.map(x => `<li>${x}</li>`).join('')}</ol></details>` : '') + (full ? '' : fsBlock(c.tpl, q));
+    markSheet(fsFor(c.tpl, q), c.tpl.skill);
     document.getElementById('q-actions').innerHTML = '';
     document.getElementById('hint-zone').innerHTML = '';
     const fb = document.getElementById('feedback');
@@ -315,14 +344,15 @@
     if (!current || current.done || !current.q.hint) return;
     current.hintUsed = true;
     const z = document.getElementById('hint-zone');
-    z.innerHTML = `<p class="hint">${current.q.hint}</p>`;
+    z.innerHTML = `<div class="hint">${current.q.hint}${fsBlock(current.tpl, current.q)}</div>`;
+    markSheet(fsFor(current.tpl, current.q), current.tpl.skill);
     typeset(z);
     const b = app.querySelector('[data-act="hint"]'); if (b) b.remove();
   }
 
   /* ---------- mock test ---------- */
   function startMock() {
-    stopClock(); current = null; focus = null;
+    stopClock(); current = null; focus = null; markSheet([], null);
     const items = [];
     const draw = (skillId, used) => {
       for (const t of shuffle(bySkill[skillId].filter(x => x.level <= 2 && !used.has(x.id)))) {
@@ -353,7 +383,7 @@
         <button class="link" type="button" data-act="home">Quit test</button>
       </div>
       <ul class="dots">${mock.items.map((x, i) => `<li><button type="button" class="${x.sel !== null ? 'done' : ''}${i === mock.i ? ' here' : ''}" data-goto="${i}" aria-label="Go to question ${i + 1}">${i + 1}</button></li>`).join('')}</ul>
-      <p class="num-help">No marking until the end. The booklet suggests about 45 seconds per multiple choice question.</p>`);
+      <p class="num-help">No marking until the end. The booklet suggests about 45 seconds per multiple choice question. The formula sheet is allowed, so use it.</p>`);
     if (it.sel !== null) { const b = app.querySelector(`.opt[data-i="${it.sel}"]`); if (b) b.setAttribute('aria-pressed', 'true'); }
   }
   function finishMock() {
@@ -436,6 +466,8 @@
       return;
     }
     if (typing) return;
+    if (e.key.toLowerCase() === 'f') { e.preventDefault(); toggleSheet(); return; }
+    if (sheet.open) return;
     const idx = 'abcd'.indexOf(e.key.toLowerCase()) >= 0 ? 'abcd'.indexOf(e.key.toLowerCase()) : '1234'.indexOf(e.key);
     if (idx < 0) return;
     const single = (current && !current.done && current.mode === 'mcq') || mock;
@@ -445,6 +477,9 @@
   });
 
   document.getElementById('brand').addEventListener('click', home);
+  document.getElementById('sheet-open').addEventListener('click', toggleSheet);
+  document.getElementById('sheet-close').addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 
   const resetZone = document.getElementById('reset-zone');
   resetZone.addEventListener('click', e => {

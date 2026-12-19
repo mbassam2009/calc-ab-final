@@ -119,6 +119,62 @@
   function randCubic() { const [p, q] = R.pick(PAIRS); return cubic(p, q, R.int(-4, 9)); }
   const pair = (a, b) => { const lo = Math.min(a, b), hi = Math.max(a, b); return m(`x = ${lo}`) + ' and ' + m(`x = ${hi}`); };
 
+  /* ---------- the exam formula sheet, line for line ---------- */
+  const D = L`\dfrac{d}{dx}`;
+  const FS_LEFT = [
+    ['c', L`${D}[c] = 0`],
+    ['pow', L`${D}[x^{n}] = n\cdot x^{n-1}`],
+    ['km', L`${D}[k\cdot f(x)] = k\cdot f'(x)`],
+    ['sum', L`${D}[f(x)\pm g(x)] = f'(x)\pm g'(x)`],
+    ['prod', L`${D}[f(x)\cdot g(x)] = f'(x)g(x) + f(x)g'(x)`],
+    ['quot', L`${D}\left[\dfrac{f(x)}{g(x)}\right] = \dfrac{f'(x)g(x) - f(x)g'(x)}{[g(x)]^{2}}`],
+    ['chain', L`${D}[f(g(x))] = f'(g(x))\cdot g'(x)`],
+    ['gpow', L`${D}[(g(x))^{n}] = n\cdot (g(x))^{n-1}\cdot g'(x)`],
+    ['ex', L`${D}[e^{x}] = e^{x}`],
+    ['eg', L`${D}[e^{g(x)}] = e^{g(x)}\cdot g'(x)`]
+  ];
+  const FS_RIGHT = [
+    ['sin', L`${D}[\sin x] = \cos x`],
+    ['cos', L`${D}[\cos x] = -\sin x`],
+    ['tan', L`${D}[\tan x] = \sec^{2} x`],
+    ['cot', L`${D}[\cot x] = -\csc^{2} x`],
+    ['sec', L`${D}[\sec x] = \sec x\cdot \tan x`],
+    ['csc', L`${D}[\csc x] = -\csc x\cdot \cot x`],
+    ['bx', L`${D}[b^{x}] = b^{x}\cdot \ln b`],
+    ['bg', L`${D}[b^{g(x)}] = b^{g(x)}\cdot g'(x)\cdot \ln b`],
+    ['ln', L`${D}[\ln x] = \dfrac{1}{x}`],
+    ['lng', L`${D}[\ln(g(x))] = \dfrac{g'(x)}{g(x)}`],
+    ['logb', L`${D}[\log_{b} x] = \dfrac{1}{x\cdot \ln b}`],
+    ['logbg', L`${D}[\log_{b}(g(x))] = \dfrac{g'(x)}{g(x)\cdot \ln b}`]
+  ];
+  const FS = {};
+  FS_LEFT.concat(FS_RIGHT).forEach(r => { FS[r[0]] = { id: r[0], tex: r[1] }; });
+  // Which sheet lines each question type uses.
+  const FSMAP = {
+    rules_poly: ['pow', 'km', 'sum', 'c'], rules_eval: ['pow', 'sum'], rules_sqrt: ['pow', 'km'], rules_trig: ['sin', 'cos', 'chain'], rules_split: ['pow', 'sum'],
+    explog_exp_eval: ['eg'], explog_ln_eval: ['lng'], explog_ln_lin: ['lng'], explog_ln_quad: ['lng'], explog_exp_chain: ['eg'], explog_logbase: ['logb'], explog_written: ['eg', 'lng'],
+    pq_basic: ['prod', 'ex', 'pow'], pq_prod1: ['prod', 'ex'], pq_prod2: ['prod', 'eg'], pq_quot: ['quot'], pq_quot_exp: ['quot', 'eg'], pq_written: ['prod', 'quot', 'eg', 'lng'],
+    tan_slope: ['pow'], tan_line_poly: ['pow'], tan_line_ln: ['ln'], tan_written: ['pow'],
+    imp_ellipse_expr: ['pow', 'gpow'], imp_ellipse_slope: ['pow', 'gpow'], imp_xy_expr: ['pow', 'gpow', 'prod'], imp_xy_slope: ['pow', 'gpow', 'prod'], imp_written: ['pow', 'gpow', 'prod'],
+    id_crit_quad: ['pow'], id_crit_cubic: ['pow'], id_interval_quad: ['pow'], id_cubic: ['pow'], id_written: ['pow'],
+    ex_cubic_where: ['pow'], ex_cubic_value: ['pow'], ex_quartic: ['pow'], ex_written: ['pow'],
+    ab_vertex: ['pow'], ab_closed_where: ['pow'], ab_closed_quad: ['pow'], ab_written: ['pow'],
+    cc_f2_cubic: ['pow'], cc_f2_quartic: ['pow'], cc_inflect_cubic: ['pow'], cc_power: ['pow'], cc_quartic: ['pow'], cc_written_cubic: ['pow'], cc_written_quartic: ['pow'],
+    lim_factor: ['pow'], lim_exp: ['eg'], lim_sin: ['sin', 'chain'], lim_cos: ['cos', 'sin', 'chain'], lim_exp_sin: ['eg', 'sin', 'chain'], lim_ln: ['lng'], lim_written: ['eg', 'sin', 'chain'], lim_xsinx: ['sin', 'cos', 'chain'],
+    op_area_x: ['pow'], op_wall: ['pow'], op_wall_written: ['pow'], op_rect: ['pow'], op_rect_written: ['pow']
+  };
+  // What the exam formula sheet does NOT give you, by topic.
+  const NOT_ON_SHEET = {
+    tangent: L`The tangent line at \(x = a\): \(y - f(a) = f'(a)(x - a)\).`,
+    implicit: L`Treat \(y\) as \(g(x)\): the \((g(x))^{n}\) line gives \(\dfrac{d}{dx}[y^{2}] = 2y\,\dfrac{dy}{dx}\), and \(xy\) needs the product line.`,
+    incdec: L`Critical numbers are where \(f'(x) = 0\) or \(f'\) is undefined. \(f' > 0\) means increasing, \(f' < 0\) means decreasing.`,
+    extrema: L`\(f'\) changing \(+\) to \(-\) is a local maximum, \(-\) to \(+\) is a local minimum. Second derivative test: \(f'(c) = 0\) with \(f''(c) < 0\) is a maximum, \(f''(c) > 0\) is a minimum.`,
+    absolute: L`On \([a, b]\), compare \(f\) at every critical number inside the interval and at both endpoints.`,
+    concavity: L`\(f'' > 0\) is concave up, \(f'' < 0\) is concave down. A point of inflection needs \(f''\) to change sign.`,
+    limits: L`L’Hôpital’s Rule: for \(\tfrac{0}{0}\) or \(\tfrac{\infty}{\infty}\), \(\displaystyle\lim \dfrac{f(x)}{g(x)} = \lim \dfrac{f'(x)}{g'(x)}\). For \(x \to \infty\) with equal degrees, the limit is the ratio of leading coefficients.`,
+    optim: L`Write the constraint, turn the quantity into a function of one variable, set its derivative to 0, and confirm with the second derivative.`
+  };
+
   const SKILLS = [
     { id: 'rules', name: 'Derivative rules', blurb: 'Power rule, square roots, sine and cosine' },
     { id: 'explog', name: 'Exponential and log derivatives', blurb: 'e to a power, ln and log base a, with the chain rule' },
@@ -135,7 +191,7 @@
 
   const T = [];
   const G = {};
-  function add(id, skill, level, src, gen) { T.push({ id, skill, level, src, gen }); G[id] = gen; }
+  function add(id, skill, level, src, gen) { T.push({ id, skill, level, src, gen, fs: FSMAP[id] || [] }); G[id] = gen; }
 
   /* ================= 1. Derivative rules ================= */
 
@@ -208,7 +264,40 @@
     };
   });
 
+  add('rules_sheet', 'rules', 1, 'Formula sheet', () => {
+    const k = R.int(2, 7), a = R.int(2, 6);
+    const V = R.pick([
+      { lead: L`The formula sheet only lists \(\dfrac{d}{dx}[\sin x] = \cos x\). Which other line do you need for \(y = \sin(${k}x)\)?`, key: 'chain', ds: ['prod', 'gpow', 'sum'], why: L`\(\sin(${k}x)\) is one function inside another, so the chain rule line applies: \(\cos(${k}x)\cdot ${k}\).` },
+      { lead: L`The formula sheet only lists \(\dfrac{d}{dx}[\cos x] = -\sin x\). Which other line do you need for \(y = \cos(${k}x)\)?`, key: 'chain', ds: ['prod', 'gpow', 'sum'], why: L`\(\cos(${k}x)\) is one function inside another, so the chain rule line applies: \(-\sin(${k}x)\cdot ${k}\).` },
+      { lead: L`The formula sheet has no line for \(\sqrt{x}\). Which line do you use for \(y = ${a}\sqrt{x}\) after rewriting it as \(${a}x^{1/2}\)?`, key: 'pow', ds: ['prod', 'ex', 'bx'], why: L`With \(n = \tfrac{1}{2}\) the power line gives \(${a}\cdot\tfrac{1}{2}x^{-1/2}\).` },
+      { lead: L`Which line of the formula sheet tells you that the \(+\,${a}\) in \(f(x) = x^{3} + ${a}\) disappears when you differentiate?`, key: 'c', ds: ['pow', 'km', 'ex'], why: 'The derivative of a constant is 0.' }
+    ]);
+    return {
+      stem: V.lead,
+      options: mc(m(FS[V.key].tex), V.ds.map(x => m(FS[x].tex))),
+      hint: 'Open the formula sheet and match the shape of the function to the bracket on the left of each line.',
+      sol: [V.why], fs: [V.key]
+    };
+  });
+
   /* ================= 2. Exponential and log derivatives ================= */
+
+  add('explog_which', 'explog', 1, 'Formula sheet', () => {
+    const a = R.int(2, 9), b = R.int(1, 9), base = R.pick([2, 3, 5, 7, 10]);
+    const V = R.pick([
+      { y: L`\ln(${poly([a, -b])})`, key: 'lng', ds: ['ln', 'logb', 'eg'], why: L`The inside is \(g(x) = ${poly([a, -b])}\), not plain \(x\), so use the \(\ln(g(x))\) line.` },
+      { y: L`\ln(${sp([[a, 2], [b, 0]])})`, key: 'lng', ds: ['ln', 'logbg', 'gpow'], why: L`The inside is \(g(x) = ${sp([[a, 2], [b, 0]])}\), not plain \(x\), so use the \(\ln(g(x))\) line.` },
+      { y: L`e^{${sp([[a, 2], [-b, 0]])}}`, key: 'eg', ds: ['ex', 'pow', 'bx'], why: L`The exponent is \(g(x) = ${sp([[a, 2], [-b, 0]])}\), not plain \(x\), so use the \(e^{g(x)}\) line. The power line does not apply because the variable is in the exponent.` },
+      { y: L`\log_{${base}} x`, key: 'logb', ds: ['ln', 'lng', 'bx'], why: L`This is a logarithm with base \(b = ${base}\), so use the \(\log_b x\) line.` }
+    ]);
+    return {
+      stem: L`Which line of the formula sheet gives the derivative of \(y = ${V.y}\) directly?`,
+      options: mc(m(FS[V.key].tex), V.ds.map(x => m(FS[x].tex))),
+      hint: L`Check whether the inside is plain \(x\) or a function \(g(x)\).`,
+      sol: [V.why], fs: [V.key]
+    };
+  });
+
 
   add('explog_exp_eval', 'explog', 2, 'MCQ 5', () => {
     const a = R.int(3, 5), b = R.int(1, 2);
@@ -306,20 +395,20 @@
 
   /* ================= 3. Product and quotient rules ================= */
 
-  add('pq_formula', 'prodquot', 1, 'Key concepts 1', () => {
-    if (Math.random() < 0.5) {
-      return {
-        stem: L`The product rule says that \((uv)'\) equals:`,
-        options: mc(m(L`u'v + uv'`), [m(L`u'v'`), m(L`u'v - uv'`), m(L`\dfrac{u'v - uv'}{v^{2}}`)]),
-        hint: 'Each factor gets differentiated once while the other stays as it is.',
-        sol: [L`\((uv)' = u'v + uv'\)`]
-      };
-    }
+  add('pq_which', 'prodquot', 1, 'Formula sheet', () => {
+    const a = R.int(2, 5), b = R.int(1, 6), c = R.int(1, 4), k = R.int(2, 4), n = R.int(2, 3);
+    const V = R.pick([
+      { y: L`(${sp([[a, 2], [b, 0]])})\,e^{x}`, key: 'prod', why: 'Two functions are multiplied, so start with the product rule line.' },
+      { y: L`${sp([[a, n]])}\,e^{${k}x}`, key: 'prod', why: L`Two functions are multiplied, so start with the product rule line. The \(e^{${k}x}\) factor then needs the \(e^{g(x)}\) line.` },
+      { y: L`\dfrac{${poly([a, -b])}}{${sp([[1, 2], [c, 0]])}}`, key: 'quot', why: 'One function is divided by another, so start with the quotient rule line.' },
+      { y: L`\dfrac{e^{${k}x}}{${sp([[1, 2], [c, 0]])}}`, key: 'quot', why: L`One function is divided by another, so start with the quotient rule line. The top then needs the \(e^{g(x)}\) line.` }
+    ]);
+    const others = ['prod', 'quot', 'chain', 'gpow'].filter(x => x !== V.key);
     return {
-      stem: L`The quotient rule says that \(\left(\dfrac{u}{v}\right)'\) equals:`,
-      options: mc(m(L`\dfrac{u'v - uv'}{v^{2}}`), [m(L`\dfrac{u'}{v'}`), m(L`\dfrac{uv' - u'v}{v^{2}}`), m(L`\dfrac{u'v + uv'}{v^{2}}`), m(L`u'v - uv'`)]),
-      hint: 'The derivative of the top comes first, and the bottom gets squared.',
-      sol: [L`\(\left(\dfrac{u}{v}\right)' = \dfrac{u'v - uv'}{v^{2}}\)`]
+      stem: L`Which line of the formula sheet do you start with to differentiate \(y = ${V.y}\)?`,
+      options: mc(m(FS[V.key].tex), others.map(x => m(FS[x].tex))),
+      hint: 'Look at the outermost structure: is it a product, a quotient, or one function inside another?',
+      sol: [V.why], fs: [V.key]
     };
   });
 
@@ -1356,7 +1445,7 @@
     };
   });
 
-  const api = { SKILLS, TEMPLATES: T, gen: G };
+  const api = { SKILLS, TEMPLATES: T, gen: G, FS, FS_LEFT, FS_RIGHT, NOT_ON_SHEET };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CALC = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -37,7 +37,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: none; border: 0; padding: 0;
   font-family: var(--display); font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em;
 }
+.top-right { display: flex; align-items: baseline; gap: 1rem; }
 .top-status { font-family: var(--display); font-weight: 500; font-size: 0.95rem; color: var(--ink-soft); text-align: right; }
+.sheet-btn {
+  font-family: var(--display); font-weight: 700; font-size: 0.95rem;
+  padding: 0.35rem 0.7rem; border: 2px solid var(--ink); border-radius: 3px; background: var(--marker); white-space: nowrap;
+}
+.sheet-btn:hover { background: var(--ink); color: #fff; }
 .sheet {
   background: var(--sheet);
   border: 1px solid var(--rule);
@@ -211,7 +217,39 @@ h2 { font-size: 1.35rem; line-height: 1.2; }
 .missed .right { color: var(--good); }
 .section-gap { margin-top: 2.5rem; }
 
+/* ---------- formula sheet ---------- */
+.sheet-dialog {
+  width: min(100% - 1.5rem, 54rem); max-height: min(100% - 1.5rem, 92vh);
+  border: 2px solid var(--ink); border-radius: 0; padding: clamp(1rem, 4vw, 2rem);
+  color: var(--ink); background: var(--sheet);
+}
+.sheet-dialog::backdrop { background: rgba(16, 27, 51, 0.45); }
+.sheet-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.sheet-note { margin: 0.4rem 0 1rem; color: var(--ink-soft); font-size: 0.98rem; }
+.sheet-note .used-key { background: var(--marker); color: var(--ink); padding: 0 0.3rem; }
+.sheet-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; border-top: 2px solid var(--ink); }
+.sheet-cols ul { list-style: none; margin: 0; padding: 0; }
+.sheet-cols li { padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--rule); min-height: 3.6rem; display: flex; align-items: center; overflow-x: auto; overflow-y: hidden; }
+.sheet-cols li.used { background: var(--marker); }
+.sheet-cols .katex { font-size: 1em; }
+.sheet-dialog h3 { margin-top: 1.75rem; font-size: 1.1rem; }
+.sheet-memo { margin: 0.5rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.sheet-memo li { padding: 0.6rem 0.4rem; border-bottom: 1px solid var(--rule); font-size: 1rem; }
+.sheet-memo li.used { background: var(--marker); }
+.sheet-memo b { font-family: var(--display); display: block; }
+.fs-lines { margin: 1.1rem 0 0; padding: 0.7rem 0.9rem; background: #F4F6FA; border-left: 4px solid var(--ink); max-width: 38em; }
+.fs-lines p { margin: 0; font-family: var(--display); font-weight: 700; font-size: 0.98rem; }
+.fs-lines ul { margin: 0.3rem 0 0; padding: 0; list-style: none; }
+.fs-lines li { margin: 0.35rem 0; overflow-x: auto; overflow-y: hidden; }
+.fs-lines .memo { margin-top: 0.6rem; font-family: var(--text); font-weight: 400; font-size: 1rem; }
+.fs-lines .memo b { font-family: var(--display); }
+.hint .fs-lines { margin-top: 0.7rem; background: none; border: 0; padding: 0; }
+.sheet-tip { margin: 1.25rem 0 0; font-size: 1rem; color: var(--ink-soft); }
+kbd { font-family: var(--display); font-weight: 700; font-size: 0.85em; border: 1.5px solid var(--ink); border-radius: 3px; padding: 0 0.3rem; color: var(--ink); }
+
 @media (max-width: 40rem) {
+  .sheet-cols { grid-template-columns: 1fr; }
+  .top-status { display: none; }
   body { font-size: 1.0625rem; }
   .topic { grid-template-columns: minmax(0, 1fr) 6.5rem; }
   .t-level { grid-column: 1; grid-row: 2; }
