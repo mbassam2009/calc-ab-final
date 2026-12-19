@@ -108,7 +108,7 @@ h2 { font-size: 1.35rem; line-height: 1.2; }
   display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem 9rem; gap: 0.25rem 1.25rem; align-items: center;
   width: 100%; text-align: left; background: none; border: 0; padding: 0.85rem 0.5rem; margin: 0 -0.5rem; width: calc(100% + 1rem);
 }
-.topic:hover { background: #F4F6FA; }
+@media (hover: hover) { .topic:hover { background: #F4F6FA; } }
 .t-name { font-family: var(--display); font-weight: 700; font-size: 1.08rem; line-height: 1.25; }
 .t-name small { display: block; font-family: var(--text); font-weight: 400; font-size: 0.95rem; color: var(--ink-soft); margin-top: 0.15rem; }
 .t-level { font-family: var(--display); font-weight: 500; font-size: 0.95rem; color: var(--ink-soft); }
@@ -139,8 +139,8 @@ h2 { font-size: 1.35rem; line-height: 1.2; }
   display: grid; place-items: center;
   font-family: var(--display); font-weight: 700; font-size: 0.95rem; line-height: 1;
 }
-.opt:not([disabled]):hover { background: #F4F6FA; }
-.opt[aria-pressed="true"] { background: var(--marker); }
+@media (hover: hover) { .opt:not([disabled]):hover { background: #F4F6FA; } }
+.opt[aria-pressed="true"], .opt[aria-pressed="true"]:not([disabled]):hover { background: var(--marker); }
 .opt[aria-pressed="true"] .bubble { background: var(--ink); color: #fff; }
 .opt[disabled] { cursor: default; }
 .opt .mark { font-family: var(--display); font-weight: 700; font-size: 0.95rem; }
